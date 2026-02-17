@@ -38,13 +38,16 @@ const HeroSection = () => {
         </p>
         <div className="flex justify-center space-x-4">
           <Link href="/dashboard">
-            <Button size="lg" className="px-8">
+            <Button
+  size="lg"
+  className="px-10 py-6 text-lg font-semibold 
+  bg-gradient-to-r from-purple-600 to-blue-600 
+  text-white rounded-xl 
+  shadow-lg hover:shadow-purple-500/40 
+  hover:scale-105 transition-all duration-300"
+>
+
               Get Started
-            </Button>
-          </Link>
-          <Link href="https://www.youtube.com/roadsidecoder">
-            <Button size="lg" variant="outline" className="px-8">
-              Watch Demo
             </Button>
           </Link>
         </div>
