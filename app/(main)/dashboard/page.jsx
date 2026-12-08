@@ -1,23 +1,26 @@
-import { Suspense } from "react";
-import { getUserAccounts } from "@/actions/dashboard";
-import { getDashboardData } from "@/actions/dashboard";
+import { getUserAccounts, getDashboardData } from "@/actions/dashboard";
 import { getCurrentBudget } from "@/actions/budget";
+
 import { AccountCard } from "./_components/account-card";
-import { CreateAccountDrawer } from "@/components/create-account-drawer";
 import { BudgetProgress } from "./_components/budget-progress";
+import { DashboardOverview } from "./_components/transaction-overview";
+import TaxSummaryCard from "./_components/tax-summary-card";
+import AIInsightCard from "./_components/ai-insight-card";
+
+import { CreateAccountDrawer } from "@/components/create-account-drawer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plus } from "lucide-react";
-import { DashboardOverview } from "./_components/transaction-overview";
 
 export default async function DashboardPage() {
-  const [accounts, transactions] = await Promise.all([
+  const [accounts, dashboardData] = await Promise.all([
     getUserAccounts(),
     getDashboardData(),
   ]);
 
+  const transactions = dashboardData?.transactions ?? dashboardData ?? [];
+
   const defaultAccount = accounts?.find((account) => account.isDefault);
 
-  // Get budget for default account
   let budgetData = null;
   if (defaultAccount) {
     budgetData = await getCurrentBudget(defaultAccount.id);
@@ -25,19 +28,20 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Budget Progress */}
+      <TaxSummaryCard transactions={transactions} />
+
+      <AIInsightCard transactions={transactions} />
+
       <BudgetProgress
         initialBudget={budgetData?.budget}
         currentExpenses={budgetData?.currentExpenses || 0}
       />
 
-      {/* Dashboard Overview */}
       <DashboardOverview
         accounts={accounts}
-        transactions={transactions || []}
+        transactions={transactions}
       />
 
-      {/* Accounts Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <CreateAccountDrawer>
           <Card className="hover:shadow-md transition-shadow cursor-pointer border-dashed">
@@ -47,8 +51,9 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
         </CreateAccountDrawer>
-        {accounts.length > 0 &&
-          accounts?.map((account) => (
+
+        {accounts?.length > 0 &&
+          accounts.map((account) => (
             <AccountCard key={account.id} account={account} />
           ))}
       </div>

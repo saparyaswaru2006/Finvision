@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { formatINR } from "@/lib/currency";
+import { useState, useMemo, useEffect } from "react";
 import {
   BarChart,
   Bar,
@@ -31,40 +32,55 @@ const DATE_RANGES = {
 
 export function AccountChart({ transactions }) {
   const [dateRange, setDateRange] = useState("1M");
+  const [mounted, setMounted] = useState(false);
+  const [now, setNow] = useState(null);
+
+  useEffect(() => {
+    setMounted(true);
+    setNow(new Date());
+  }, []);
 
   const filteredData = useMemo(() => {
+    if (!now) return [];
+
     const range = DATE_RANGES[dateRange];
-    const now = new Date();
     const startDate = range.days
       ? startOfDay(subDays(now, range.days))
       : startOfDay(new Date(0));
 
-    // Filter transactions within date range
-    const filtered = transactions.filter(
-      (t) => new Date(t.date) >= startDate && new Date(t.date) <= endOfDay(now)
-    );
+    const filtered = transactions.filter((t) => {
+      const transactionDate = new Date(t.date);
+      return (
+        transactionDate >= startDate && transactionDate <= endOfDay(now)
+      );
+    });
 
-    // Group transactions by date
     const grouped = filtered.reduce((acc, transaction) => {
-      const date = format(new Date(transaction.date), "MMM dd");
-      if (!acc[date]) {
-        acc[date] = { date, income: 0, expense: 0 };
+      const label = format(new Date(transaction.date), "MMM dd");
+
+      if (!acc[label]) {
+        acc[label] = {
+          date: label,
+          sortDate: new Date(transaction.date).getTime(),
+          income: 0,
+          expense: 0,
+        };
       }
+
+      const amount = Number(transaction.amount) || 0;
+
       if (transaction.type === "INCOME") {
-        acc[date].income += transaction.amount;
+        acc[label].income += amount;
       } else {
-        acc[date].expense += transaction.amount;
+        acc[label].expense += amount;
       }
+
       return acc;
     }, {});
 
-    // Convert to array and sort by date
-    return Object.values(grouped).sort(
-      (a, b) => new Date(a.date) - new Date(b.date)
-    );
-  }, [transactions, dateRange]);
+    return Object.values(grouped).sort((a, b) => a.sortDate - b.sortDate);
+  }, [transactions, dateRange, now]);
 
-  // Calculate totals for the selected period
   const totals = useMemo(() => {
     return filteredData.reduce(
       (acc, day) => ({
@@ -75,13 +91,18 @@ export function AccountChart({ transactions }) {
     );
   }, [filteredData]);
 
+  if (!mounted || !now) {
+    return null;
+  }
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-7">
         <CardTitle className="text-base font-normal">
           Transaction Overview
         </CardTitle>
-        <Select defaultValue={dateRange} onValueChange={setDateRange}>
+
+        <Select value={dateRange} onValueChange={setDateRange}>
           <SelectTrigger className="w-[140px]">
             <SelectValue placeholder="Select range" />
           </SelectTrigger>
@@ -94,20 +115,23 @@ export function AccountChart({ transactions }) {
           </SelectContent>
         </Select>
       </CardHeader>
+
       <CardContent>
-        <div className="flex justify-around mb-6 text-sm">
+        <div className="mb-6 flex justify-around text-sm">
           <div className="text-center">
             <p className="text-muted-foreground">Total Income</p>
             <p className="text-lg font-bold text-green-500">
-              ${totals.income.toFixed(2)}
+              {formatINR(totals.income)}
             </p>
           </div>
+
           <div className="text-center">
             <p className="text-muted-foreground">Total Expenses</p>
             <p className="text-lg font-bold text-red-500">
-              ${totals.expense.toFixed(2)}
+              {formatINR(totals.expense)}
             </p>
           </div>
+
           <div className="text-center">
             <p className="text-muted-foreground">Net</p>
             <p
@@ -117,10 +141,11 @@ export function AccountChart({ transactions }) {
                   : "text-red-500"
               }`}
             >
-              ${(totals.income - totals.expense).toFixed(2)}
+              {formatINR(totals.income - totals.expense)}
             </p>
           </div>
         </div>
+
         <div className="h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
@@ -128,33 +153,39 @@ export function AccountChart({ transactions }) {
               margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
             >
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
+
               <XAxis
                 dataKey="date"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
               />
+
               <YAxis
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(value) => `$${value}`}
+                tickFormatter={(value) => formatINR(value)}
               />
+
               <Tooltip
-                formatter={(value) => [`$${value}`, undefined]}
+                formatter={(value) => formatINR(Number(value))}
                 contentStyle={{
                   backgroundColor: "hsl(var(--popover))",
                   border: "1px solid hsl(var(--border))",
                   borderRadius: "var(--radius)",
                 }}
               />
+
               <Legend />
+
               <Bar
                 dataKey="income"
                 name="Income"
                 fill="#22c55e"
                 radius={[4, 4, 0, 0]}
               />
+
               <Bar
                 dataKey="expense"
                 name="Expense"

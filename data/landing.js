@@ -3,10 +3,9 @@ import {
   Receipt,
   PieChart,
   CreditCard,
-  Globe,
+  Calculator,
   Zap,
 } from "lucide-react";
-
 
 // Features Data
 export const featuresData = [
@@ -33,9 +32,10 @@ export const featuresData = [
     description: "Manage multiple accounts and credit cards in one place",
   },
   {
-    icon: <Globe className="h-8 w-8 text-blue-600" />,
-    title: "Multi-Currency",
-    description: "Support for multiple currencies with real-time conversion",
+    icon: <Calculator className="h-8 w-8 text-blue-600" />,
+    title: "Tax Estimation",
+    description:
+      "Estimate your taxes instantly based on your income and spending patterns",
   },
   {
     icon: <Zap className="h-8 w-8 text-blue-600" />,
@@ -73,7 +73,7 @@ export const testimonialsData = [
     role: "Small Business Owner",
     image: "https://randomuser.me/api/portraits/women/75.jpg",
     quote:
-      "Welth has transformed how I manage my business finances. The AI insights have helped me identify cost-saving opportunities I never knew existed.",
+      "FinVision has transformed how I manage my business finances. The AI insights have helped me identify cost-saving opportunities I never knew existed.",
   },
   {
     name: "Michael Chen",
@@ -87,6 +87,6 @@ export const testimonialsData = [
     role: "Financial Advisor",
     image: "https://randomuser.me/api/portraits/women/74.jpg",
     quote:
-      "I recommend Welth to all my clients. The multi-currency support and detailed analytics make it perfect for international investors.",
+      "I recommend FinVision to all my clients. The analytics and automation make financial planning much easier.",
   },
 ];

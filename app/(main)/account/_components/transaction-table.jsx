@@ -1,5 +1,6 @@
 "use client";
 
+import { formatINR } from "@/lib/currency";
 import { useState, useEffect, useMemo } from "react";
 import {
   ChevronDown,
@@ -377,8 +378,8 @@ export function TransactionTable({ transactions }) {
                         : "text-green-500"
                     )}
                   >
-                    {transaction.type === "EXPENSE" ? "-" : "+"}$
-                    {transaction.amount.toFixed(2)}
+                    {transaction.type === "EXPENSE" ? "-" : "+"}
+{formatINR(transaction.amount)}
                   </TableCell>
                   <TableCell>
                     {transaction.isRecurring ? (

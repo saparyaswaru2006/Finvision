@@ -17,16 +17,17 @@ const PREVIEW_DATA = {
     data: {
       month: "December",
       stats: {
-        totalIncome: 5000,
-        totalExpenses: 3500,
-        byCategory: {
-          housing: 1500,
-          groceries: 600,
-          transportation: 400,
-          entertainment: 300,
-          utilities: 700,
-        },
-      },
+  totalIncome: "₹5,000.00",
+  totalExpenses: "₹3,500.00",
+  netIncome: "₹1,500.00",
+  byCategory: {
+    housing: "₹1,500.00",
+    groceries: "₹600.00",
+    transportation: "₹400.00",
+    entertainment: "₹300.00",
+    utilities: "₹700.00",
+  },
+},
       insights: [
         "Your housing expenses are 43% of your total spending - consider reviewing your housing costs.",
         "Great job keeping entertainment expenses under control this month!",
@@ -35,14 +36,15 @@ const PREVIEW_DATA = {
     },
   },
   budgetAlert: {
-    userName: "John Doe",
-    type: "budget-alert",
-    data: {
-      percentageUsed: 85,
-      budgetAmount: 4000,
-      totalExpenses: 3400,
-    },
+  userName: "John Doe",
+  type: "budget-alert",
+  data: {
+    percentageUsed: 85,
+    budgetAmount: "₹4,000.00",
+    totalExpenses: "₹3,400.00",
+    remaining: "₹600.00",
   },
+},
 };
 
 export default function EmailTemplate({
@@ -68,17 +70,15 @@ export default function EmailTemplate({
             <Section style={styles.statsContainer}>
               <div style={styles.stat}>
                 <Text style={styles.text}>Total Income</Text>
-                <Text style={styles.heading}>${data?.stats.totalIncome}</Text>
+                <Text style={styles.heading}>{data?.stats?.totalIncome}</Text>
               </div>
               <div style={styles.stat}>
                 <Text style={styles.text}>Total Expenses</Text>
-                <Text style={styles.heading}>${data?.stats.totalExpenses}</Text>
+                <Text style={styles.heading}>{data?.stats?.totalExpenses}</Text>
               </div>
               <div style={styles.stat}>
                 <Text style={styles.text}>Net</Text>
-                <Text style={styles.heading}>
-                  ${data?.stats.totalIncome - data?.stats.totalExpenses}
-                </Text>
+                <Text style={styles.heading}>{data?.stats?.netIncome}</Text>
               </div>
             </Section>
 
@@ -90,7 +90,7 @@ export default function EmailTemplate({
                   ([category, amount]) => (
                     <div key={category} style={styles.row}>
                       <Text style={styles.text}>{category}</Text>
-                      <Text style={styles.text}>${amount}</Text>
+                      <Text style={styles.text}>{amount}</Text>
                     </div>
                   )
                 )}
@@ -135,17 +135,15 @@ export default function EmailTemplate({
             <Section style={styles.statsContainer}>
               <div style={styles.stat}>
                 <Text style={styles.text}>Budget Amount</Text>
-                <Text style={styles.heading}>${data?.budgetAmount}</Text>
+                <Text style={styles.heading}>{data?.budgetAmount}</Text>
               </div>
               <div style={styles.stat}>
                 <Text style={styles.text}>Spent So Far</Text>
-                <Text style={styles.heading}>${data?.totalExpenses}</Text>
+                <Text style={styles.heading}>{data?.totalExpenses}</Text>
               </div>
               <div style={styles.stat}>
                 <Text style={styles.text}>Remaining</Text>
-                <Text style={styles.heading}>
-                  ${data?.budgetAmount - data?.totalExpenses}
-                </Text>
+                <Text style={styles.heading}>{data?.remaining}</Text>
               </div>
             </Section>
           </Container>

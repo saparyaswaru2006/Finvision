@@ -52,6 +52,7 @@ import { bulkDeleteTransactions } from "@/actions/account";
 import useFetch from "@/hooks/use-fetch";
 import { BarLoader } from "react-spinners";
 import { useRouter } from "next/navigation";
+import { formatINR } from "@/lib/currency";
 
 const RECURRING_INTERVALS = {
   DAILY: "Daily",
@@ -346,8 +347,8 @@ export function NoPaginationTransactionTable({ transactions }) {
                         : "text-green-500"
                     )}
                   >
-                    {transaction.type === "EXPENSE" ? "-" : "+"}$
-                    {transaction.amount.toFixed(2)}
+                    {transaction.type === "EXPENSE" ? "-" : "+"}
+{formatINR(transaction.amount)}
                   </TableCell>
                   <TableCell>
                     {transaction.isRecurring ? (

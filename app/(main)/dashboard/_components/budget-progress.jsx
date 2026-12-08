@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Pencil, Check, X } from "lucide-react";
 import useFetch from "@/hooks/use-fetch";
+import { formatINR } from "@/lib/currency";
 import { toast } from "sonner";
 
 import {
@@ -102,12 +103,14 @@ export function BudgetProgress({ initialBudget, currentExpenses }) {
             ) : (
               <>
                 <CardDescription>
-                  {initialBudget
-                    ? `$${currentExpenses.toFixed(
-                        2
-                      )} of $${initialBudget.amount.toFixed(2)} spent`
-                    : "No budget set"}
-                </CardDescription>
+  {initialBudget ? (
+    <>
+      {formatINR(currentExpenses)} of {formatINR(initialBudget.amount)} spent
+    </>
+  ) : (
+    "No budget set"
+  )}
+</CardDescription>
                 <Button
                   variant="ghost"
                   size="icon"
